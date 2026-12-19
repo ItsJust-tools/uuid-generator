@@ -23,3 +23,16 @@ if (!Blob.prototype.text) {
     configurable: true,
   });
 }
+// jsdom 31 implements URL.createObjectURL/revokeObjectURL against its own Blob
+// internals, but the tests run against Node's Blob, which throws. Stub both
+// unconditionally (a typeof guard would not help: the method exists yet throws).
+Object.defineProperty(URL, 'createObjectURL', {
+  value: () => 'blob:mock-object-url',
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: () => {},
+  writable: true,
+  configurable: true,
+});
